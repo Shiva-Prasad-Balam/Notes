@@ -1,0 +1,425 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+src/
+  main/
+    java/
+      org/
+        example/
+          entities/
+            Floor.java
+            ParkingLot.java
+            Spot.java
+            Ticket.java
+          enums/
+            PricingType.java
+            SpotType.java
+            VehicleType.java
+          service/
+            ParkingService.java
+          Main.java
+  README.md
+.gitignore
+pom.xml
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="src/main/java/org/example/entities/Floor.java">
+package org.example.entities;
+
+import java.util.List;
+
+public class Floor {
+    Integer id;
+    List<Spot> spots;
+
+    public Floor(Integer floorNumber, List<Spot> spots) {
+        this.id = floorNumber;
+        this.spots = spots;
+    }
+
+    public Integer getFloorNumber() {
+        return this.id;
+    }
+
+    public List<Spot> getSpots() {
+        return this.spots;
+    }
+}
+</file>
+
+<file path="src/main/java/org/example/entities/ParkingLot.java">
+package org.example.entities;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class ParkingLot {
+    List<Floor> floors;
+
+    public ParkingLot() {
+        floors = new ArrayList<>();
+    }
+
+    public List<Floor> getFloors() {
+        return floors;
+    }
+
+    public void addFloor(Floor floor) {
+        floors.add(floor);
+    }
+}
+</file>
+
+<file path="src/main/java/org/example/entities/Spot.java">
+package org.example.entities;
+
+import org.example.enums.SpotType;
+
+public class Spot {
+    Integer id;
+    SpotType spotType;
+    Boolean available = true;
+
+    public Spot (Integer id, SpotType spotType) {
+        this.id = id;
+        this.spotType = spotType;
+    }
+
+    public Integer getId() {
+        return this.id;
+    }
+
+    public SpotType getSpotType() {
+        return this.spotType;
+    }
+
+    public void setAvailable(Boolean available) {
+        this.available = available;
+    }
+
+    public boolean isAvailable() {
+        return this.available;
+    }
+}
+</file>
+
+<file path="src/main/java/org/example/entities/Ticket.java">
+package org.example.entities;
+
+import org.example.enums.PricingType;
+
+import java.time.LocalDateTime;
+
+public class Ticket {
+    Floor floor;
+    Spot spot;
+    PricingType pricingType;
+    LocalDateTime entryTime;
+    LocalDateTime exitTime;
+    Integer price;
+
+    public Ticket() {
+
+    }
+
+    public void setFloor(Floor floor) {
+        this.floor = floor;
+    }
+
+    public Floor getFloor() {
+        return this.floor;
+    }
+
+    public void setSpot(Spot spot) {
+        this.spot = spot;
+    }
+
+    public Spot getSpot() {
+        return this.spot;
+    }
+
+    public void setPricingType(PricingType pricingType) {
+        this.pricingType = pricingType;
+    }
+
+    public PricingType getPricingType() {
+        return this.pricingType;
+    }
+
+    public void setEntryTime(LocalDateTime entryTime) {
+        this.entryTime = entryTime;
+    }
+
+    public LocalDateTime getEntryTime() {
+        return this.entryTime;
+    }
+
+    public void setExitTime(LocalDateTime exitTime) {
+        this.exitTime = exitTime;
+    }
+
+    public LocalDateTime getExitTime() {
+        return this.exitTime;
+    }
+
+    public void setPrice(Integer price) {
+        this.price = price;
+    }
+
+    public Integer getPrice() {
+        return this.price;
+    }
+}
+</file>
+
+<file path="src/main/java/org/example/enums/PricingType.java">
+package org.example.enums;
+
+public enum PricingType {
+    HOURLY,
+    FLAT_RATE,
+    WEEKEND
+}
+</file>
+
+<file path="src/main/java/org/example/enums/SpotType.java">
+package org.example.enums;
+
+import java.util.Arrays;
+import java.util.List;
+
+public enum SpotType {
+    SMALL(0, List.of(VehicleType.MOTORCYCLE)),
+    MEDIUM(1, List.of(VehicleType.MOTORCYCLE, VehicleType.CAR)),
+    LARGE(2, List.of(VehicleType.MOTORCYCLE, VehicleType.CAR, VehicleType.TRUCK));
+
+    private int spotTypeId;
+    private List<VehicleType> allowedVehicleTypes;
+
+    SpotType (int spotTypeId, List<VehicleType> allowedVehicleTypes) {
+    }
+
+    public static SpotType getSpotTypeById (int spotTypeId) {
+        return Arrays.stream(SpotType.values()).filter(x -> x.spotTypeId == spotTypeId).findFirst().orElse(null);
+    }
+}
+</file>
+
+<file path="src/main/java/org/example/enums/VehicleType.java">
+package org.example.enums;
+
+public enum VehicleType {
+    MOTORCYCLE,
+    CAR,
+    TRUCK
+}
+</file>
+
+<file path="src/main/java/org/example/service/ParkingService.java">
+package org.example.service;
+
+import org.example.entities.ParkingLot;
+import org.example.entities.Ticket;
+import org.example.enums.VehicleType;
+
+public class ParkingService {
+
+    public ParkingService() {
+
+    }
+
+    public Ticket park(ParkingLot parkingLot, VehicleType vehicleType) {
+        // getFirst available spot based on vehicleType
+        // setFloor spot pricingType, entryTime
+        return Ticket;
+    }
+
+    public Ticket unpark(ParkingLot parkingLot, Ticket ticket) {
+        // calculate price and set in ticket
+        // make the spot available
+        return Ticket;
+    }
+
+}
+</file>
+
+<file path="src/main/java/org/example/Main.java">
+package org.example;
+
+
+import org.example.entities.Floor;
+import org.example.entities.ParkingLot;
+import org.example.entities.Spot;
+import org.example.entities.Ticket;
+import org.example.enums.SpotType;
+import org.example.enums.VehicleType;
+import org.example.service.ParkingService;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class Main {
+    public static void main (String[] args) {
+
+        ParkingLot parkingLot = new ParkingLot();
+
+        for(int f=0; f<5; f++){
+            List<Spot> spotsInCurrFloor = new ArrayList<>();
+            int spotTypeNum = 0;
+            for(int s=1; s<=30; s++){
+                SpotType spotType = SpotType.getSpotTypeById(spotTypeNum);
+                Spot currSpot = new Spot(s, spotType);
+                spotsInCurrFloor.add(currSpot);
+                spotTypeNum++;
+                spotTypeNum = spotTypeNum % 3;
+            }
+            Floor floor = new Floor(f, spotsInCurrFloor);
+            parkingLot.addFloor(floor);
+        }
+
+        // vehicle num -> ticket
+        Map<String, Ticket> tickets = new HashMap<>();
+
+        ParkingService parkingService = new ParkingService();
+
+        Ticket ticketParked = parkingService.park(parkingLot, VehicleType.CAR);
+
+        tickets.put("AP29BU1111", ticketParked);
+
+        Ticket ticketUnparked = parkingService.unpark(parkingLot, tickets.get("AP29BU1111"));
+
+        tickets.remove("AP29BU1111");
+
+    }
+}
+</file>
+
+<file path="src/README.md">
+### Functional Requirements
+1. Parking lot has multiple floors, each floor has spots of sizes: Small, Medium, Large
+2. Vehicle types: Motorcycle, Car, Truck
+3. Motorcycle fits in any spot. Car fits in Medium/Large. Truck needs Large only.
+4. On entry: assign nearest available matching spot, issue ticket 
+5. On exit: calculate fee based on duration and vehicle type, process payment
+6. Strategy-based pricing - hourly, flat-rate, or weekend pricing (swappable)
+
+### Non-Functional Requirements
+1. Thread-safety - two vehicles shouldn’t be assigned the same spot concurrently
+2. O(1) spot lookup - use appropriate data structures for fast spot assignment
+3. Extensibility - adding new vehicle types, spot types, or pricing = minimal code changes
+
+### LLD
+1. classes - ParkingLot, Floor, Spot, Ticket
+2. Enums -> vehicleType, spotType
+
+1. ParkingLot ( List<Floor (number, List<Spot (number, spotType, available)>) )
+2. Ticket (vehicleType, Floor, Spot, entryTime, exitTime, bill)
+</file>
+
+<file path=".gitignore">
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+.kotlin
+
+### IntelliJ IDEA ###
+.idea/modules.xml
+.idea/jarRepositories.xml
+.idea/compiler.xml
+.idea/libraries/
+*.iws
+*.iml
+*.ipr
+
+### Eclipse ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+### Mac OS ###
+.DS_Store
+</file>
+
+<file path="pom.xml">
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>org.example</groupId>
+    <artifactId>Parking-Lot</artifactId>
+    <version>1.0-SNAPSHOT</version>
+
+    <properties>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+</project>
+</file>
+
+</files>

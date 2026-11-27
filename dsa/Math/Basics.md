@@ -129,3 +129,35 @@ public int nCrIterative(int n, int r) {
   return (int) (ans + 0.01); // Adding a small value to handle floating-point precision issues
 }
 ```
+
+### GCD AND LCM
+
+```java
+public int gcdRec(int a, int b) {
+    if (b == 0) return a;
+    return gcdRec(b, a % b);
+}
+public int gcdIterative(int a, int b) {
+    while(b != 0) {
+        int temp = b;
+        b = a % b;
+        a = temp;
+    }
+    return a;
+}
+//LCM
+public int lcm(int a, int b) {
+  if (a == 0 || b == 0) return 0;
+  return (a / gcdRec(a,b)) * b;
+}
+public void gcdLcmOfMultipleNum(int[] nums) {
+    int gcdResult = nums[0];
+    for(int i=1; i<n; i++){
+      gcdResult = gcdRec(gcdResult, nums[i]);
+    }
+    int lcmResult = nums[0];
+    for(int i=1; i<n; i++){
+        lcmResult = lcm(lcmResult, nums[i]);
+    }
+}
+```
