@@ -11,4 +11,5 @@
 2. O(1) spot lookup - use appropriate data structures for fast spot assignment
 3. Extensibility - adding new vehicle types, spot types, or pricing = minimal code changes
 
-### LLD
+### Class Diagram
+[Parking Lot Class Diagram](./main/resources/parking-lot-uml-class-diagram.png)
