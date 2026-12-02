@@ -55,6 +55,7 @@ src/
             SpotType.java
             VehicleType.java
           service/
+            BillingService.java
             ParkingService.java
           Main.java
   README.md
@@ -235,14 +236,20 @@ public enum SpotType {
     MEDIUM(1, List.of(VehicleType.MOTORCYCLE, VehicleType.CAR)),
     LARGE(2, List.of(VehicleType.MOTORCYCLE, VehicleType.CAR, VehicleType.TRUCK));
 
-    private int spotTypeId;
-    private List<VehicleType> allowedVehicleTypes;
+    private final int spotTypeId;
+    private final List<VehicleType> allowedVehicleTypes;
 
     SpotType (int spotTypeId, List<VehicleType> allowedVehicleTypes) {
+        this.spotTypeId = spotTypeId;
+        this.allowedVehicleTypes = allowedVehicleTypes;
     }
 
     public static SpotType getSpotTypeById (int spotTypeId) {
         return Arrays.stream(SpotType.values()).filter(x -> x.spotTypeId == spotTypeId).findFirst().orElse(null);
+    }
+
+    public static boolean isVehicleAllowed(SpotType spotType, VehicleType vehicleType) {
+        return spotType.allowedVehicleTypes.contains(vehicleType);
     }
 }
 </file>
@@ -257,29 +264,92 @@ public enum VehicleType {
 }
 </file>
 
+<file path="src/main/java/org/example/service/BillingService.java">
+package org.example.service;
+
+import org.example.entities.Ticket;
+import org.example.enums.PricingType;
+
+import java.time.LocalDateTime;
+
+public class BillingService {
+    private final Integer HOURLY_PRICE = 10;
+    private final Integer FLAT_RATE = 50;
+    private final Integer WEEKEND_PRICE = 30;
+
+    public BillingService() {}
+
+    Ticket calculate(Ticket ticket){
+        PricingType pricingType = ticket.getPricingType();
+        ticket.setExitTime(LocalDateTime.now());
+        if (pricingType.equals(PricingType.HOURLY)) {
+            ticket.setPrice(calculateHourlyPrice(ticket.getEntryTime(), ticket.getExitTime()));
+        } else if (pricingType.equals(PricingType.FLAT_RATE)) {
+            ticket.setPrice(calculateFlatRate(ticket.getEntryTime(), ticket.getExitTime()));
+        } else if (pricingType.equals(PricingType.WEEKEND)) {
+            ticket.setPrice(calculateWeekendPrice(ticket.getEntryTime(), ticket.getExitTime()));
+        }
+        return ticket;
+    }
+
+    private Integer calculateWeekendPrice (LocalDateTime entryTime, LocalDateTime exitTime) {
+        return WEEKEND_PRICE * (exitTime.getHour() - entryTime.getHour() + 1);
+    }
+
+    private Integer calculateFlatRate (LocalDateTime entryTime, LocalDateTime exitTime) {
+        return FLAT_RATE;
+    }
+
+    private Integer calculateHourlyPrice (LocalDateTime entryTime, LocalDateTime exitTime) {
+        return HOURLY_PRICE * (exitTime.getHour() - entryTime.getHour() + 1);
+    }
+}
+</file>
+
 <file path="src/main/java/org/example/service/ParkingService.java">
 package org.example.service;
 
+import org.example.entities.Floor;
 import org.example.entities.ParkingLot;
+import org.example.entities.Spot;
 import org.example.entities.Ticket;
+import org.example.enums.PricingType;
+import org.example.enums.SpotType;
 import org.example.enums.VehicleType;
+
+import java.time.LocalDateTime;
+import java.util.List;
 
 public class ParkingService {
 
+    private final BillingService billingService = new BillingService();
     public ParkingService() {
-
     }
 
-    public Ticket park(ParkingLot parkingLot, VehicleType vehicleType) {
-        // getFirst available spot based on vehicleType
-        // setFloor spot pricingType, entryTime
-        return Ticket;
+    public Ticket park(ParkingLot parkingLot, VehicleType vehicleType, PricingType pricingType) {
+        List<Floor> floors = parkingLot.getFloors();
+        for(int floorNum=0; floorNum < floors.size(); floorNum++){
+            List<Spot> spots = floors.get(floorNum).getSpots();
+            for(int spotNum=0; spotNum < spots.size(); spotNum++){
+                Spot currSpot = spots.get(spotNum);
+                if (currSpot.isAvailable() && SpotType.isVehicleAllowed(currSpot.getSpotType(), vehicleType)) {
+                    Ticket ticket = new Ticket();
+                    ticket.setFloor(floors.get(floorNum));
+                    ticket.setSpot(spots.get(spotNum));
+                    ticket.setPricingType(pricingType);
+                    ticket.setEntryTime(LocalDateTime.now());
+                    currSpot.setAvailable(false);
+                    return ticket;
+                }
+            }
+        }
+        throw new RuntimeException("No available spots");
     }
 
-    public Ticket unpark(ParkingLot parkingLot, Ticket ticket) {
-        // calculate price and set in ticket
-        // make the spot available
-        return Ticket;
+    public Ticket unpark(Ticket ticket) {
+        Spot parkingSpot = ticket.getSpot();
+        parkingSpot.setAvailable(true);
+        return billingService.calculate(ticket);
     }
 
 }
@@ -293,6 +363,7 @@ import org.example.entities.Floor;
 import org.example.entities.ParkingLot;
 import org.example.entities.Spot;
 import org.example.entities.Ticket;
+import org.example.enums.PricingType;
 import org.example.enums.SpotType;
 import org.example.enums.VehicleType;
 import org.example.service.ParkingService;
@@ -326,14 +397,15 @@ public class Main {
 
         ParkingService parkingService = new ParkingService();
 
-        Ticket ticketParked = parkingService.park(parkingLot, VehicleType.CAR);
+        Ticket ticketParked = parkingService.park(parkingLot, VehicleType.CAR, PricingType.FLAT_RATE);
 
         tickets.put("AP29BU1111", ticketParked);
 
-        Ticket ticketUnparked = parkingService.unpark(parkingLot, tickets.get("AP29BU1111"));
+        Ticket ticketUnparked = parkingService.unpark(tickets.get("AP29BU1111"));
 
         tickets.remove("AP29BU1111");
 
+        System.out.println(ticketUnparked.getPrice());
     }
 }
 </file>

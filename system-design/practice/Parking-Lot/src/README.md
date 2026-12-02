@@ -12,8 +12,3 @@
 3. Extensibility - adding new vehicle types, spot types, or pricing = minimal code changes
 
 ### LLD
-1. classes - ParkingLot, Floor, Spot, Ticket
-2. Enums -> vehicleType, spotType
-
-1. ParkingLot ( List<Floor (number, List<Spot (number, spotType, available)>) )
-2. Ticket (vehicleType, Floor, Spot, entryTime, exitTime, bill)
