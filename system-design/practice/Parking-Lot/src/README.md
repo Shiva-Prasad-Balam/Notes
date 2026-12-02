@@ -12,4 +12,4 @@
 3. Extensibility - adding new vehicle types, spot types, or pricing = minimal code changes
 
 ### Class Diagram
-[Parking Lot Class Diagram](./main/resources/parking-lot-uml-class-diagram.png)
+![Parking Lot Class Diagram](./main/resources/parking-lot-uml-class-diagram.png)
