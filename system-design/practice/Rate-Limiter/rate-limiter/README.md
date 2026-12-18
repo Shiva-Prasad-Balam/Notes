@@ -28,3 +28,10 @@ Stale entry = per-key state belonging to a client that has stopped calling. With
 
 ![rate-limiter UML diagram](./src/main/resources/uml-diagram.png)
 
+- Key classes:
+  - RateLimiterConfig - the knobs (max requests, window size), fixed at construction so every strategy can read them without locking.
+  - RateLimitStrategy - the two-method contract every algorithm implements. The decision logic and the per-client state live behind it, which is why swapping strategies swaps both.
+  - TokenBucketStrategy / SlidingWindowLogStrategy / FixedWindowCounterStrategy - the three algorithms. Each owns its own ConcurrentHashMap of per-client state in the shape that algorithm needs: a bucket, a deque of timestamps, or a counter.
+  - RateLimiter - the single door clients knock on. It owns the active strategy reference and the lock that stops a strategy swap landing mid-request.
+  - RateLimiterFactory - the one place that maps an algorithm name to a concrete strategy, so calling code never names a strategy class.
+
