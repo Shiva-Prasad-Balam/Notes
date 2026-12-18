@@ -24,3 +24,7 @@ O(1) = constant time, independent of how much data is held; O(n) = cost grows in
 Stale entry = per-key state belonging to a client that has stopped calling. Without a cleanup pass the map keeps one entry for every key ever seen, which is a slow memory leak.
 ```
 
+### UML diagram
+
+![rate-limiter UML diagram](./src/main/resources/uml-diagram.png)
+
