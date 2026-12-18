@@ -110,5 +110,4 @@ system.step();
 
 - No subsystem type may appear in a Facade’s signatures. requestRide(int, int) returns a RideTicket, not an Elevator. The moment a method hands back a live subsystem object, callers start reaching through it and you are back to chosen.getStopList().insert(...).
 - This is also the test for whether you have written a Facade or just a shortcut class. Scan the public methods: if the parameter and return types are all requests, tickets, snapshots and primitives, it is a Facade. If Elevator, DispatchStrategy and Request are in there, it is a thin wrapper that has not actually hidden anything.
-- 
 
